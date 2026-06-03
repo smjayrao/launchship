@@ -49,17 +49,28 @@ npx wrangler login       # first time only
 npm run deploy
 ```
 
-## Forms / backend
+## Forms / backend (D1)
 
-The old VPS handled form submissions server-side. That logic is stubbed at
-`POST /api/contact` in `src/index.js`. Wire it to an email API (Resend,
-SendGrid, etc.) or storage (D1/KV), and set secrets with:
+The old VPS appended form submissions to a local text file. Here they're stored
+in a **Cloudflare D1** database instead.
+
+- Database: `launchship` (id `b441b22c-3446-4b68-9630-3a9178515638`), bound as
+  `env.DB` in `wrangler.jsonc`.
+- Schema: [`migrations/0001_init.sql`](./migrations/0001_init.sql) — table
+  `contact_submissions`. The full form payload is saved as JSON in `payload`,
+  with best-effort `name`/`email`/`message` columns.
+- Handler: `POST /api/contact` in `src/index.js`. Point the form's
+  `action="/api/contact" method="post"` at it. Plain HTML posts get redirected
+  to `/thank-you.html`; `fetch`/JSON callers get `{ "ok": true }`.
+
+The production table was already created. To (re)apply the schema or run it
+against a fresh/local DB:
 
 ```bash
-npx wrangler secret put RESEND_API_KEY
+npm run db:migrate          # apply migrations to the remote D1
+npm run db:migrate:local    # apply to the local dev DB
+npm run db:submissions      # peek at the latest 50 submissions
 ```
-
-Make sure the form's `action`/`method` in the HTML points at `/api/contact`.
 
 ## Pointing the domain at Cloudflare (cutover)
 

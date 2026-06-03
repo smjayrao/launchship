@@ -19,16 +19,19 @@
     "enabled": true
   },
 
+  // Contact-form submissions are stored here (replaces the old text file).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "launchship",
+      "database_id": "b441b22c-3446-4b68-9630-3a9178515638",
+      "migrations_dir": "migrations"
+    }
+  ]
+
   // --- Custom domain wiring (uncomment after the DNS zone is on Cloudflare) ---
-  // "routes": [
+  // ,"routes": [
   //   { "pattern": "launchship.com", "custom_domain": true },
   //   { "pattern": "www.launchship.com", "custom_domain": true }
-  // ],
-
-  // --- Secrets for the form/backend handler are set via:
-  //       npx wrangler secret put RESEND_API_KEY   (or your provider)
-  //     and listed in .dev.vars for local dev. Do not hardcode them here. ---
-  "vars": {
-    "CONTACT_TO_EMAIL": "jay@launchship.com"
-  }
+  // ]
 }

@@ -1,5 +1,6 @@
 # Copy to .dev.vars for local `wrangler dev`. NEVER commit .dev.vars.
-# In production, set these with:  npx wrangler secret put NAME
+# In production, set secrets with:  npx wrangler secret put NAME
 #
-# Example: API key for the email provider used by /api/contact
-# RESEND_API_KEY=re_xxx
+# No secrets are required for the current contact form (it writes to D1).
+# Add any you introduce here, e.g.:
+# SOME_API_KEY=...

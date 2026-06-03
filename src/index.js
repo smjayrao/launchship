@@ -3,64 +3,88 @@
  *
  * Static files in ./public are served automatically by the [assets] binding
  * BEFORE this Worker runs, so this handler only sees requests that don't map
- * to a static file — which is exactly where API / form-handling routes live.
+ * to a static file — which is where the contact-form endpoint lives.
  *
- * The Hostinger site had server-side form handling that a static crawl cannot
- * recover. Re-implement that logic in the /api/* routes below (e.g. send the
- * submission through an email API such as Resend/SendGrid, or store it in D1).
+ * The old Hostinger site appended form submissions to a local text file.
+ * Here we persist them to a D1 database (binding: DB) instead.
  */
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // API / form-handling routes.
     if (url.pathname.startsWith("/api/")) {
       return handleApi(request, env, url);
     }
 
-    // Anything else that wasn't a static asset: defer to the assets binding
-    // (this is what produces the configured 404 page).
+    // Not an API route and not a static asset → defer to assets (404 page).
     return env.ASSETS.fetch(request);
   },
 };
 
 async function handleApi(request, env, url) {
-  // Example contact-form endpoint. Wire this up to match your old form's
-  // action/method, then replace the TODO with a real email/storage call.
   if (url.pathname === "/api/contact" && request.method === "POST") {
-    let data;
-    const contentType = request.headers.get("content-type") || "";
-    try {
-      if (contentType.includes("application/json")) {
-        data = await request.json();
-      } else {
-        data = Object.fromEntries((await request.formData()).entries());
-      }
-    } catch {
-      return json({ error: "Invalid request body" }, 400);
+    return handleContact(request, env);
+  }
+  return json({ error: "Not found" }, 404);
+}
+
+async function handleContact(request, env) {
+  // Accept either a classic HTML form post or JSON.
+  let fields;
+  const contentType = request.headers.get("content-type") || "";
+  try {
+    if (contentType.includes("application/json")) {
+      fields = await request.json();
+    } else {
+      fields = Object.fromEntries((await request.formData()).entries());
     }
-
-    // TODO: deliver the submission. Example with Resend:
-    //   await fetch("https://api.resend.com/emails", {
-    //     method: "POST",
-    //     headers: {
-    //       Authorization: `Bearer ${env.RESEND_API_KEY}`,
-    //       "Content-Type": "application/json",
-    //     },
-    //     body: JSON.stringify({
-    //       from: "site@launchship.com",
-    //       to: env.CONTACT_TO_EMAIL,
-    //       subject: "New contact form submission",
-    //       text: JSON.stringify(data, null, 2),
-    //     }),
-    //   });
-
-    console.log("Contact submission received:", data);
-    return json({ ok: true });
+  } catch {
+    return json({ error: "Invalid request body" }, 400);
   }
 
-  return json({ error: "Not found" }, 404);
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
+    return json({ error: "Invalid form data" }, 400);
+  }
+
+  // Best-effort extraction; the full submission is always kept in `payload`
+  // so no field is lost even if the old form used different names.
+  const name = pick(fields, ["name", "fullname", "full_name", "your-name"]);
+  const email = pick(fields, ["email", "e-mail", "your-email"]);
+  const message = pick(fields, ["message", "msg", "comments", "body", "your-message"]);
+
+  await env.DB.prepare(
+    `INSERT INTO contact_submissions
+       (name, email, message, payload, source_path, ip, user_agent)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      name,
+      email,
+      message,
+      JSON.stringify(fields),
+      new URL(request.url).pathname,
+      request.headers.get("cf-connecting-ip"),
+      request.headers.get("user-agent")
+    )
+    .run();
+
+  // If the post came from a plain HTML form (not fetch), redirect to a
+  // thank-you page; otherwise return JSON.
+  const wantsJson =
+    contentType.includes("application/json") ||
+    (request.headers.get("accept") || "").includes("application/json");
+  if (wantsJson) {
+    return json({ ok: true });
+  }
+  return Response.redirect(new URL("/thank-you.html", request.url), 303);
+}
+
+function pick(obj, keys) {
+  for (const k of keys) {
+    if (obj[k] != null && String(obj[k]).trim() !== "") return String(obj[k]);
+  }
+  return null;
 }
 
 function json(body, status = 200) {

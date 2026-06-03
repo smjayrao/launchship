@@ -9,6 +9,9 @@
     "start": "wrangler dev",
     "deploy": "wrangler deploy",
     "crawl": "bash scripts/crawl.sh",
+    "db:migrate": "wrangler d1 migrations apply launchship --remote",
+    "db:migrate:local": "wrangler d1 migrations apply launchship --local",
+    "db:submissions": "wrangler d1 execute launchship --remote --command \"SELECT id, created_at, name, email FROM contact_submissions ORDER BY id DESC LIMIT 50\"",
     "tail": "wrangler tail"
   },
   "devDependencies": {
