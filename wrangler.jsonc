@@ -26,13 +26,13 @@
   },
 
   // Contact-form submissions are stored here (replaces the old text file).
-  // database_id is intentionally empty: create the D1 in the launchship account
-  // (`wrangler d1 create launchship`) and paste its id here before deploying.
+  // database_id points at the `launchship` D1 in the cloudadmin@launchship.com
+  // account (created 2026-06-03). Schema lives in ./migrations.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "launchship",
-      "database_id": "",
+      "database_id": "c62c240a-034e-4d21-90ea-f44c7744a192",
       "migrations_dir": "migrations"
     }
   ]
