@@ -54,8 +54,8 @@ npm run deploy
 The old VPS appended form submissions to a local text file. Here they're stored
 in a **Cloudflare D1** database instead.
 
-- Database: `launchship` (id `b441b22c-3446-4b68-9630-3a9178515638`), bound as
-  `env.DB` in `wrangler.jsonc`.
+- Bound as `env.DB` in `wrangler.jsonc`. **`database_id` is currently empty** —
+  it must be created in the correct account first (see below).
 - Schema: [`migrations/0001_init.sql`](./migrations/0001_init.sql) — table
   `contact_submissions`. The full form payload is saved as JSON in `payload`,
   with best-effort `name`/`email`/`message` columns.
@@ -63,14 +63,28 @@ in a **Cloudflare D1** database instead.
   `action="/api/contact" method="post"` at it. Plain HTML posts get redirected
   to `/thank-you.html`; `fetch`/JSON callers get `{ "ok": true }`.
 
-The production table was already created. To (re)apply the schema or run it
-against a fresh/local DB:
+Create the database (in the **launchship** account) and apply the schema:
 
 ```bash
-npm run db:migrate          # apply migrations to the remote D1
-npm run db:migrate:local    # apply to the local dev DB
-npm run db:submissions      # peek at the latest 50 submissions
+wrangler d1 create launchship          # paste the printed database_id into wrangler.jsonc
+npm run db:migrate                      # apply migrations to the remote D1
+npm run db:migrate:local                # apply to the local dev DB
+npm run db:submissions                  # peek at the latest 50 submissions
 ```
+
+## Cloudflare account
+
+Everything must live in the **`cloudadmin@launchship.com`** account. Two
+independent places select the account:
+
+1. **The Claude Code Cloudflare connector (MCP)** — bound to one account when the
+   connector is authorized. Reconnect it and pick the launchship account; it has
+   no in-session account switcher. Verify with `wrangler whoami` / by listing
+   resources before creating anything.
+2. **`wrangler` (deploys)** — uses `wrangler login` or
+   `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`. Set `account_id` in
+   `wrangler.jsonc` (commented placeholder near the top) to pin deploys so they
+   can't publish to the wrong account.
 
 ## Pointing the domain at Cloudflare (cutover)
 

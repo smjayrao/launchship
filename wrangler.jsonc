@@ -4,6 +4,12 @@
   "main": "src/index.js",
   "compatibility_date": "2025-06-01",
 
+  // Pin deploys to the launchship Cloudflare account so `wrangler deploy` can
+  // never publish to the wrong account. Fill in the account ID for
+  // cloudadmin@launchship.com (Cloudflare dashboard → right sidebar → Account ID),
+  // or set the CLOUDFLARE_ACCOUNT_ID env var instead.
+  // "account_id": "<LAUNCHSHIP_ACCOUNT_ID>",
+
   // Workers Static Assets: everything in ./public is served straight from
   // Cloudflare's edge. Requests that DON'T match a static file fall through
   // to the Worker in src/index.js (so /api/* etc. is handled there).
@@ -20,11 +26,13 @@
   },
 
   // Contact-form submissions are stored here (replaces the old text file).
+  // database_id is intentionally empty: create the D1 in the launchship account
+  // (`wrangler d1 create launchship`) and paste its id here before deploying.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "launchship",
-      "database_id": "b441b22c-3446-4b68-9630-3a9178515638",
+      "database_id": "",
       "migrations_dir": "migrations"
     }
   ]
