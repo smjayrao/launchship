@@ -4,11 +4,9 @@
   "main": "src/index.js",
   "compatibility_date": "2025-06-01",
 
-  // Pin deploys to the launchship Cloudflare account so `wrangler deploy` can
-  // never publish to the wrong account. Fill in the account ID for
-  // cloudadmin@launchship.com (Cloudflare dashboard → right sidebar → Account ID),
-  // or set the CLOUDFLARE_ACCOUNT_ID env var instead.
-  // "account_id": "<LAUNCHSHIP_ACCOUNT_ID>",
+  // Pin deploys to the launchship Cloudflare account (cloudadmin@launchship.com)
+  // so `wrangler deploy` can never publish to the wrong account again.
+  "account_id": "75f7840e0cff9c23066aa151c6afaab7",
 
   // Workers Static Assets: everything in ./public is served straight from
   // Cloudflare's edge. Requests that DON'T match a static file fall through
