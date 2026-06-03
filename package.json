@@ -1,0 +1,17 @@
+{
+  "name": "launchship",
+  "version": "1.0.0",
+  "private": true,
+  "description": "launchship.com static site served from Cloudflare Workers (Static Assets)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "crawl": "bash scripts/crawl.sh",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.97.0"
+  }
+}
